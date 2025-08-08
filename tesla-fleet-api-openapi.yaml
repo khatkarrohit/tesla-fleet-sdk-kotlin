@@ -1,0 +1,550 @@
+openapi: 3.0.3
+info:
+  title: Tesla Fleet API
+  description: |
+    The Tesla Fleet API allows you to interact with Tesla vehicles and energy products.
+    
+    This API provides endpoints for:
+    - Vehicle information and control
+    - Energy site information and control
+    - Charging history and sessions
+    - User information
+    
+    For more information, see the [official documentation](https://developer.tesla.com/docs/fleet-api).
+  version: 1.0.0
+  contact:
+    name: Tesla Developer Platform
+    url: https://developer.tesla.com
+  license:
+    name: Tesla API Terms of Use
+    url: https://www.tesla.com/about/legal
+
+servers:
+  - url: https://fleet-api.prd.na.vn.cloud.tesla.com
+    description: North America and Asia Pacific
+  - url: https://fleet-api.prd.eu.vn.cloud.tesla.com
+    description: Europe, Middle East, and Africa
+  - url: https://auth.tesla.com
+    description: Authentication Server
+
+security:
+  - OAuth2: []
+
+components:
+  securitySchemes:
+    OAuth2:
+      type: oauth2
+      description: OAuth 2.0 authorization code flow with PKCE
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.tesla.com/oauth2/v3/authorize
+          tokenUrl: https://auth.tesla.com/oauth2/v3/token
+          refreshUrl: https://auth.tesla.com/oauth2/v3/token
+          scopes:
+            openid: Required for OpenID Connect
+            email: Access to the user's email address
+            offline_access: Ability to use refresh tokens
+            user_data: Access to user data
+            vehicle_device_data: Access to vehicle data
+            vehicle_cmds: Ability to send commands to vehicles
+            vehicle_charging_cmds: Ability to send charging commands to vehicles
+            energy_device_data: Access to energy device data
+            energy_cmds: Ability to send commands to energy devices
+
+  schemas:
+    # Common Schemas
+    FleetApiResponse:
+      type: object
+      properties:
+        response:
+          description: The response data
+          type: object
+        error:
+          description: Error message if an error occurred
+          type: string
+        errorDescription:
+          description: Detailed error description
+          type: string
+        count:
+          description: Number of items in the response (for collections)
+          type: integer
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    
+    Pagination:
+      type: object
+      properties:
+        previous:
+          type: string
+          description: URL for the previous page
+        next:
+          type: string
+          description: URL for the next page
+        current:
+          type: integer
+          description: Current page number
+        per_page:
+          type: integer
+          description: Number of items per page
+        pages:
+          type: integer
+          description: Total number of pages
+    
+    # Energy Schemas
+    EnergyCommandResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          description: Response code
+        message:
+          type: string
+          description: Response message
+    
+    SiteInfoResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Site ID
+        site_name:
+          type: string
+          description: Site name
+        backup_reserve_percent:
+          type: integer
+          description: Backup reserve percentage
+        default_real_mode:
+          type: string
+          description: Default operation mode
+        installation_date:
+          type: string
+          description: Installation date
+        user_settings:
+          type: object
+          properties:
+            storm_mode_enabled:
+              type: boolean
+              description: Whether storm mode is enabled
+        components:
+          type: object
+          properties:
+            solar:
+              type: boolean
+              description: Whether the site has solar
+            solar_type:
+              type: string
+              description: Type of solar installation
+            battery:
+              type: boolean
+              description: Whether the site has a battery
+            grid:
+              type: boolean
+              description: Whether the site is connected to the grid
+            backup:
+              type: boolean
+              description: Whether the site has backup capability
+            load_meter:
+              type: boolean
+              description: Whether the site has a load meter
+            storm_mode_capable:
+              type: boolean
+              description: Whether the site is capable of storm mode
+            off_grid_vehicle_charging_reserve_supported:
+              type: boolean
+              description: Whether off-grid vehicle charging reserve is supported
+            solar_value_enabled:
+              type: boolean
+              description: Whether solar value is enabled
+            set_islanding_mode_enabled:
+              type: boolean
+              description: Whether islanding mode is enabled
+            battery_type:
+              type: string
+              description: Type of battery
+            configurable:
+              type: boolean
+              description: Whether the site is configurable
+        version:
+          type: string
+          description: Site version
+        battery_count:
+          type: integer
+          description: Number of batteries
+        nameplate_power:
+          type: integer
+          description: Nameplate power in watts
+        nameplate_energy:
+          type: integer
+          description: Nameplate energy in watt-hours
+        installation_time_zone:
+          type: string
+          description: Time zone of the installation
+        max_site_meter_power_ac:
+          type: integer
+          description: Maximum AC power in watts
+        min_site_meter_power_ac:
+          type: number
+          format: double
+          description: Minimum AC power in watts
+    
+    LiveStatusResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          description: Timestamp of the status
+        solar_power:
+          type: number
+          description: Current solar power in watts
+        energy_left:
+          type: number
+          description: Energy left in the battery in watt-hours
+        total_pack_energy:
+          type: number
+          description: Total battery capacity in watt-hours
+        percentage_charged:
+          type: number
+          description: Battery charge percentage
+        backup_capable:
+          type: boolean
+          description: Whether the site is capable of backup
+        battery_power:
+          type: number
+          description: Current battery power in watts
+        load_power:
+          type: number
+          description: Current load power in watts
+        grid_status:
+          type: string
+          description: Status of the grid connection
+        grid_power:
+          type: number
+          description: Current grid power in watts
+        grid_services_active:
+          type: boolean
+          description: Whether grid services are active
+        grid_services_power:
+          type: number
+          description: Grid services power in watts
+        generator_power:
+          type: number
+          description: Generator power in watts
+    
+    # Vehicle Schemas
+    Vehicle:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Vehicle ID
+        vehicle_id:
+          type: integer
+          description: Vehicle ID (alternative)
+        vin:
+          type: string
+          description: Vehicle Identification Number
+        display_name:
+          type: string
+          description: Display name of the vehicle
+        option_codes:
+          type: string
+          description: Option codes for the vehicle
+        color:
+          type: string
+          description: Color of the vehicle
+        state:
+          type: string
+          description: Current state of the vehicle (online, asleep, offline)
+        in_service:
+          type: boolean
+          description: Whether the vehicle is in service
+        id_s:
+          type: string
+          description: String representation of the vehicle ID
+        calendar_enabled:
+          type: boolean
+          description: Whether calendar sync is enabled
+        api_version:
+          type: integer
+          description: API version supported by the vehicle
+        backseat_token:
+          type: string
+          description: Backseat token
+        backseat_token_updated_at:
+          type: integer
+          description: Timestamp when the backseat token was updated
+    
+    VehicleCommandResponse:
+      type: object
+      properties:
+        reason:
+          type: string
+          description: Reason for the response
+        result:
+          type: boolean
+          description: Whether the command was successful
+    
+    # User Schemas
+    MeResponse:
+      type: object
+      properties:
+        email:
+          type: string
+          description: User's email address
+        full_name:
+          type: string
+          description: User's full name
+        profile_image_url:
+          type: string
+          description: URL of the user's profile image
+    
+    # OAuth Schemas
+    TokenResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+          description: Access token for API requests
+        token_type:
+          type: string
+          description: Type of token (Bearer)
+        expires_in:
+          type: integer
+          description: Number of seconds until the token expires
+        refresh_token:
+          type: string
+          description: Refresh token for obtaining new access tokens
+        id_token:
+          type: string
+          description: ID token (JWT) containing user information
+        state:
+          type: string
+          description: State value from the authorization request
+
+paths:
+  # Energy Endpoints
+  /api/1/energy_sites/{energy_site_id}/site_info:
+    get:
+      summary: Get Site Info
+      description: Retrieves information about an energy site
+      operationId: getSiteInfo
+      tags:
+        - Energy
+      parameters:
+        - name: energy_site_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the energy site
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/SiteInfoResponse'
+  
+  /api/1/energy_sites/{energy_site_id}/live_status:
+    get:
+      summary: Get Live Status
+      description: Retrieves the current status of an energy site
+      operationId: getLiveStatus
+      tags:
+        - Energy
+      parameters:
+        - name: energy_site_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the energy site
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/LiveStatusResponse'
+  
+  /api/1/energy_sites/{energy_site_id}/backup:
+    post:
+      summary: Set Backup Reserve
+      description: Sets the backup reserve percentage for an energy site
+      operationId: setBackupReserve
+      tags:
+        - Energy
+      parameters:
+        - name: energy_site_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the energy site
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                backup_reserve_percent:
+                  type: integer
+                  description: Backup reserve percentage
+                  minimum: 0
+                  maximum: 100
+              required:
+                - backup_reserve_percent
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/EnergyCommandResponse'
+  
+  # Vehicle Endpoints
+  /api/1/vehicles:
+    get:
+      summary: List Vehicles
+      description: Retrieves a list of vehicles associated with the account
+      operationId: listVehicles
+      tags:
+        - Vehicle
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: Page number for pagination
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: Number of items per page
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Vehicle'
+                  count:
+                    type: integer
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+  
+  /api/1/vehicles/{vehicle_id}/wake_up:
+    post:
+      summary: Wake Up Vehicle
+      description: Wakes up a vehicle that is in sleep mode
+      operationId: wakeUpVehicle
+      tags:
+        - Vehicle
+      parameters:
+        - name: vehicle_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the vehicle
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/Vehicle'
+  
+  # User Endpoints
+  /api/1/users/me:
+    get:
+      summary: Get User Information
+      description: Retrieves information about the authenticated user
+      operationId: getUserInfo
+      tags:
+        - User
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/MeResponse'
+  
+  # OAuth Endpoints
+  /oauth2/v3/token:
+    post:
+      summary: Get or Refresh Token
+      description: Exchanges an authorization code for an access token or refreshes an expired access token
+      operationId: getToken
+      tags:
+        - OAuth
+      security: []  # No authentication required for this endpoint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  properties:
+                    grant_type:
+                      type: string
+                      enum: [authorization_code]
+                    client_id:
+                      type: string
+                    code:
+                      type: string
+                    code_verifier:
+                      type: string
+                    redirect_uri:
+                      type: string
+                  required:
+                    - grant_type
+                    - client_id
+                    - code
+                    - code_verifier
+                    - redirect_uri
+                - type: object
+                  properties:
+                    grant_type:
+                      type: string
+                      enum: [refresh_token]
+                    client_id:
+                      type: string
+                    refresh_token:
+                      type: string
+                  required:
+                    - grant_type
+                    - client_id
+                    - refresh_token
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
