@@ -50,8 +50,294 @@ components:
             vehicle_charging_cmds: Ability to send charging commands to vehicles
             energy_device_data: Access to energy device data
             energy_cmds: Ability to send commands to energy devices
+    
+    PartnerOAuth2:
+      type: oauth2
+      description: OAuth 2.0 for partner applications
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.tesla.com/oauth2/v3/token
+          scopes:
+            partner_fleet: Access to partner fleet API
 
   schemas:
+    # Charging Schemas
+    ChargingHistoryResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              sessionId:
+                type: integer
+                description: Charging session ID
+              vin:
+                type: string
+                description: Vehicle Identification Number
+              siteLocationName:
+                type: string
+                description: Name of the charging site location
+              chargeStartDateTime:
+                type: string
+                description: Start time of the charging session
+              chargeStopDateTime:
+                type: string
+                description: End time of the charging session
+              unlatchDateTime:
+                type: string
+                description: Time when the vehicle was unlatched from the charger
+              countryCode:
+                type: string
+                description: Country code of the charging location
+              fees:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    sessionFeeId:
+                      type: integer
+                      description: Fee ID for the session
+                    feeType:
+                      type: string
+                      description: Type of fee
+                    currencyCode:
+                      type: string
+                      description: Currency code for the fee
+                    pricingType:
+                      type: string
+                      description: Type of pricing
+                    rateBase:
+                      type: number
+                      format: double
+                      description: Base rate
+                    rateTier1:
+                      type: integer
+                      description: Tier 1 rate
+                    rateTier2:
+                      type: integer
+                      description: Tier 2 rate
+                    rateTier3:
+                      type: integer
+                      description: Tier 3 rate
+                    rateTier4:
+                      type: integer
+                      description: Tier 4 rate
+                    usageBase:
+                      type: integer
+                      description: Base usage
+                    usageTier1:
+                      type: integer
+                      description: Tier 1 usage
+                    usageTier2:
+                      type: integer
+                      description: Tier 2 usage
+                    usageTier3:
+                      type: integer
+                      description: Tier 3 usage
+                    usageTier4:
+                      type: integer
+                      description: Tier 4 usage
+                    totalBase:
+                      type: number
+                      format: double
+                      description: Total base cost
+                    totalTier1:
+                      type: integer
+                      description: Total tier 1 cost
+                    totalTier2:
+                      type: integer
+                      description: Total tier 2 cost
+                    totalTier3:
+                      type: integer
+                      description: Total tier 3 cost
+                    totalTier4:
+                      type: integer
+                      description: Total tier 4 cost
+                    totalDue:
+                      type: number
+                      format: double
+                      description: Total amount due
+                    netDue:
+                      type: number
+                      format: double
+                      description: Net amount due
+                    uom:
+                      type: string
+                      description: Unit of measurement
+                    isPaid:
+                      type: boolean
+                      description: Whether the fee has been paid
+                    status:
+                      type: string
+                      description: Status of the fee
+              billingType:
+                type: string
+                description: Type of billing
+              invoices:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    fileName:
+                      type: string
+                      description: Name of the invoice file
+                    contentId:
+                      type: string
+                      description: ID of the invoice content
+                    invoiceType:
+                      type: string
+                      description: Type of invoice
+              vehicleMakeType:
+                type: string
+                description: Make and type of the vehicle
+        totalResults:
+          type: integer
+          description: Total number of results
+    
+    ChargingSessionsResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+          description: Number of charging sessions
+        results:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                description: Session ID
+              vehicle_id:
+                type: string
+                description: Vehicle ID
+              start_date:
+                type: string
+                description: Start date of the session
+              end_date:
+                type: string
+                description: End date of the session
+              charge_energy_added:
+                type: number
+                format: double
+                description: Energy added during charging in kWh
+              charge_energy_used:
+                type: number
+                format: double
+                description: Energy used during charging in kWh
+              charge_miles_added_rated:
+                type: number
+                format: double
+                description: Rated miles added during charging
+              charge_miles_added_ideal:
+                type: number
+                format: double
+                description: Ideal miles added during charging
+              max_power:
+                type: number
+                format: double
+                description: Maximum power during charging in kW
+              charge_rate_miles_added:
+                type: number
+                format: double
+                description: Rate of miles added during charging
+              charge_rate_miles_added_ideal:
+                type: number
+                format: double
+                description: Rate of ideal miles added during charging
+              charge_rate_miles_added_rated:
+                type: number
+                format: double
+                description: Rate of rated miles added during charging
+              charge_duration_sec:
+                type: integer
+                description: Duration of charging in seconds
+              fast_charger_type:
+                type: string
+                description: Type of fast charger
+              fast_charger_present:
+                type: boolean
+                description: Whether a fast charger was present
+              conn_charge_cable:
+                type: string
+                description: Type of charge cable connected
+              trip_charging:
+                type: boolean
+                description: Whether trip charging was enabled
+              max_range_charge:
+                type: boolean
+                description: Whether max range charge was enabled
+              charging_sites:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      description: Name of the charging site
+                    id:
+                      type: string
+                      description: ID of the charging site
+                    address:
+                      type: object
+                      properties:
+                        street:
+                          type: string
+                          description: Street address
+                        city:
+                          type: string
+                          description: City
+                        state:
+                          type: string
+                          description: State or province
+                        country:
+                          type: string
+                          description: Country
+                        zip:
+                          type: string
+                          description: Postal code
+                    geo:
+                      type: object
+                      properties:
+                        latitude:
+                          type: number
+                          format: double
+                          description: Latitude
+                        longitude:
+                          type: number
+                          format: double
+                          description: Longitude
+                    amenities:
+                      type: array
+                      items:
+                        type: string
+                      description: Available amenities at the charging site
+                    billing:
+                      type: object
+                      properties:
+                        total:
+                          type: number
+                          format: double
+                          description: Total billing amount
+                        currency:
+                          type: string
+                          description: Currency code
+                        subtotal:
+                          type: number
+                          format: double
+                          description: Subtotal amount
+                        tax:
+                          type: number
+                          format: double
+                          description: Tax amount
+                        paid:
+                          type: boolean
+                          description: Whether the bill has been paid
+                        invoice_url:
+                          type: string
+                          description: URL to the invoice
     # Common Schemas
     FleetApiResponse:
       type: object
@@ -230,6 +516,150 @@ components:
           type: number
           description: Generator power in watts
     
+    EnergyHistoryResponse:
+      type: object
+      properties:
+        serial_number:
+          type: string
+          description: Serial number of the energy site
+        period:
+          type: string
+          description: Time period for aggregation
+        time_series:
+          type: array
+          items:
+            type: object
+            properties:
+              timestamp:
+                type: string
+                description: Timestamp of the data point
+              solar_energy_exported:
+                type: number
+                description: Solar energy exported in watt-hours
+              generator_energy_exported:
+                type: number
+                description: Generator energy exported in watt-hours
+              grid_energy_imported:
+                type: number
+                description: Grid energy imported in watt-hours
+              grid_energy_exported_from_solar:
+                type: number
+                description: Grid energy exported from solar in watt-hours
+              grid_energy_exported_from_generator:
+                type: number
+                description: Grid energy exported from generator in watt-hours
+              grid_energy_exported_from_battery:
+                type: number
+                description: Grid energy exported from battery in watt-hours
+              battery_energy_exported:
+                type: number
+                description: Battery energy exported in watt-hours
+              battery_energy_imported_from_grid:
+                type: number
+                description: Battery energy imported from grid in watt-hours
+              battery_energy_imported_from_solar:
+                type: number
+                description: Battery energy imported from solar in watt-hours
+              battery_energy_imported_from_generator:
+                type: number
+                description: Battery energy imported from generator in watt-hours
+              consumer_energy_imported_from_grid:
+                type: number
+                description: Consumer energy imported from grid in watt-hours
+              consumer_energy_imported_from_solar:
+                type: number
+                description: Consumer energy imported from solar in watt-hours
+              consumer_energy_imported_from_battery:
+                type: number
+                description: Consumer energy imported from battery in watt-hours
+              consumer_energy_imported_from_generator:
+                type: number
+                description: Consumer energy imported from generator in watt-hours
+    
+    BackupHistoryResponse:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            type: object
+            properties:
+              timestamp:
+                type: string
+                description: Timestamp of the backup event
+              duration:
+                type: integer
+                description: Duration of the backup event in seconds
+              grid_status:
+                type: string
+                description: Status of the grid during the backup event
+              backup_energy_exported:
+                type: number
+                description: Backup energy exported in watt-hours
+              backup_energy_imported:
+                type: number
+                description: Backup energy imported in watt-hours
+              grid_energy_exported:
+                type: number
+                description: Grid energy exported in watt-hours
+              grid_energy_imported:
+                type: number
+                description: Grid energy imported in watt-hours
+    
+    ChargeHistoryResponse:
+      type: object
+      properties:
+        timestamps:
+          type: array
+          items:
+            type: string
+          description: Timestamps of the charge history data points
+        charge_energy_added:
+          type: array
+          items:
+            type: number
+          description: Energy added during charging in watt-hours
+        charge_energy_used:
+          type: array
+          items:
+            type: number
+          description: Energy used during charging in watt-hours
+    
+    GridImportExportRequest:
+      type: object
+      properties:
+        disallow_charge_from_grid_with_solar_installed:
+          type: boolean
+          description: Whether to disallow charging from grid when solar is installed
+        customer_preferred_export_rule:
+          type: string
+          enum: [BATTERY_OK, PV_ONLY, NEVER]
+          description: Preferred rule for exporting energy to the grid
+    
+    OffGridVehicleChargingReserveRequest:
+      type: object
+      properties:
+        off_grid_vehicle_charging_reserve_percent:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Off-grid vehicle charging reserve percentage
+    
+    OperationRequest:
+      type: object
+      properties:
+        default_real_mode:
+          type: string
+          enum: [AUTONOMOUS, SELF_CONSUMPTION]
+          description: Operation mode for the energy site
+    
+    StormModeRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: Whether to enable storm mode
+    
     # Vehicle Schemas
     Vehicle:
       type: object
@@ -274,6 +704,616 @@ components:
           type: integer
           description: Timestamp when the backseat token was updated
     
+    VehicleData:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Vehicle ID
+        user_id:
+          type: integer
+          description: User ID
+        vehicle_id:
+          type: integer
+          description: Vehicle ID (alternative)
+        vin:
+          type: string
+          description: Vehicle Identification Number
+        display_name:
+          type: string
+          description: Display name of the vehicle
+        option_codes:
+          type: string
+          description: Option codes for the vehicle
+        color:
+          type: string
+          description: Color of the vehicle
+        state:
+          type: string
+          description: Current state of the vehicle
+        in_service:
+          type: boolean
+          description: Whether the vehicle is in service
+        id_s:
+          type: string
+          description: String representation of the vehicle ID
+        calendar_enabled:
+          type: boolean
+          description: Whether calendar sync is enabled
+        api_version:
+          type: integer
+          description: API version supported by the vehicle
+        charge_state:
+          type: object
+          properties:
+            battery_level:
+              type: integer
+              description: Current battery level percentage
+            battery_range:
+              type: number
+              format: double
+              description: Estimated range in miles
+            charge_current_request:
+              type: integer
+              description: Requested charge current
+            charge_current_request_max:
+              type: integer
+              description: Maximum charge current
+            charge_energy_added:
+              type: number
+              format: double
+              description: Energy added in kWh
+            charge_limit_soc:
+              type: integer
+              description: Charge limit percentage
+            charge_limit_soc_max:
+              type: integer
+              description: Maximum charge limit percentage
+            charge_limit_soc_min:
+              type: integer
+              description: Minimum charge limit percentage
+            charge_limit_soc_std:
+              type: integer
+              description: Standard charge limit percentage
+            charge_miles_added_ideal:
+              type: number
+              format: double
+              description: Ideal miles added
+            charge_miles_added_rated:
+              type: number
+              format: double
+              description: Rated miles added
+            charge_port_door_open:
+              type: boolean
+              description: Whether the charge port door is open
+            charge_port_latch:
+              type: string
+              description: Charge port latch status
+            charge_rate:
+              type: number
+              format: double
+              description: Charge rate in miles per hour
+            charge_to_max_range:
+              type: boolean
+              description: Whether to charge to maximum range
+            charger_actual_current:
+              type: integer
+              description: Actual charger current
+            charger_phases:
+              type: integer
+              description: Number of charger phases
+            charger_power:
+              type: integer
+              description: Charger power in kW
+            charger_voltage:
+              type: integer
+              description: Charger voltage
+            charging_state:
+              type: string
+              description: Current charging state
+            conn_charge_cable:
+              type: string
+              description: Connected charge cable type
+            est_battery_range:
+              type: number
+              format: double
+              description: Estimated battery range in miles
+            fast_charger_brand:
+              type: string
+              description: Fast charger brand
+            fast_charger_present:
+              type: boolean
+              description: Whether a fast charger is present
+            fast_charger_type:
+              type: string
+              description: Fast charger type
+            ideal_battery_range:
+              type: number
+              format: double
+              description: Ideal battery range in miles
+            managed_charging_active:
+              type: boolean
+              description: Whether managed charging is active
+            managed_charging_start_time:
+              type: string
+              description: Managed charging start time
+            max_range_charge_counter:
+              type: integer
+              description: Maximum range charge counter
+            minutes_to_full_charge:
+              type: integer
+              description: Minutes until full charge
+            not_enough_power_to_heat:
+              type: boolean
+              description: Whether there is enough power to heat
+            scheduled_charging_pending:
+              type: boolean
+              description: Whether scheduled charging is pending
+            scheduled_charging_start_time:
+              type: string
+              description: Scheduled charging start time
+            time_to_full_charge:
+              type: number
+              format: double
+              description: Time to full charge in hours
+            timestamp:
+              type: integer
+              description: Timestamp of the data
+            trip_charging:
+              type: boolean
+              description: Whether trip charging is enabled
+            usable_battery_level:
+              type: integer
+              description: Usable battery level percentage
+            user_charge_enable_request:
+              type: boolean
+              description: Whether the user has requested charging
+        climate_state:
+          type: object
+          properties:
+            battery_heater:
+              type: boolean
+              description: Whether the battery heater is on
+            battery_heater_no_power:
+              type: boolean
+              description: Whether the battery heater has no power
+            climate_keeper_mode:
+              type: string
+              description: Climate keeper mode
+            defrost_mode:
+              type: integer
+              description: Defrost mode
+            driver_temp_setting:
+              type: number
+              format: double
+              description: Driver temperature setting in Celsius
+            fan_status:
+              type: integer
+              description: Fan status
+            inside_temp:
+              type: number
+              format: double
+              description: Inside temperature in Celsius
+            is_auto_conditioning_on:
+              type: boolean
+              description: Whether auto conditioning is on
+            is_climate_on:
+              type: boolean
+              description: Whether climate control is on
+            is_front_defroster_on:
+              type: boolean
+              description: Whether the front defroster is on
+            is_preconditioning:
+              type: boolean
+              description: Whether preconditioning is on
+            is_rear_defroster_on:
+              type: boolean
+              description: Whether the rear defroster is on
+            left_temp_direction:
+              type: integer
+              description: Left temperature direction
+            max_avail_temp:
+              type: number
+              format: double
+              description: Maximum available temperature in Celsius
+            min_avail_temp:
+              type: number
+              format: double
+              description: Minimum available temperature in Celsius
+            outside_temp:
+              type: number
+              format: double
+              description: Outside temperature in Celsius
+            passenger_temp_setting:
+              type: number
+              format: double
+              description: Passenger temperature setting in Celsius
+            remote_heater_control_enabled:
+              type: boolean
+              description: Whether remote heater control is enabled
+            right_temp_direction:
+              type: integer
+              description: Right temperature direction
+            seat_heater_left:
+              type: integer
+              description: Left seat heater level
+            seat_heater_right:
+              type: integer
+              description: Right seat heater level
+            seat_heater_rear_center:
+              type: integer
+              description: Rear center seat heater level
+            seat_heater_rear_left:
+              type: integer
+              description: Rear left seat heater level
+            seat_heater_rear_right:
+              type: integer
+              description: Rear right seat heater level
+            side_mirror_heaters:
+              type: boolean
+              description: Whether side mirror heaters are on
+            smart_preconditioning:
+              type: boolean
+              description: Whether smart preconditioning is on
+            steering_wheel_heater:
+              type: boolean
+              description: Whether the steering wheel heater is on
+            timestamp:
+              type: integer
+              description: Timestamp of the data
+            wiper_blade_heater:
+              type: boolean
+              description: Whether the wiper blade heater is on
+        drive_state:
+          type: object
+          properties:
+            gps_as_of:
+              type: integer
+              description: GPS data timestamp
+            heading:
+              type: integer
+              description: Heading in degrees
+            latitude:
+              type: number
+              format: double
+              description: Latitude
+            longitude:
+              type: number
+              format: double
+              description: Longitude
+            native_latitude:
+              type: number
+              format: double
+              description: Native latitude
+            native_location_supported:
+              type: integer
+              description: Whether native location is supported
+            native_longitude:
+              type: number
+              format: double
+              description: Native longitude
+            native_type:
+              type: string
+              description: Native type
+            power:
+              type: integer
+              description: Power in kW
+            shift_state:
+              type: string
+              description: Shift state
+            speed:
+              type: integer
+              description: Speed in mph
+            timestamp:
+              type: integer
+              description: Timestamp of the data
+        gui_settings:
+          type: object
+          properties:
+            gui_24_hour_time:
+              type: boolean
+              description: Whether 24-hour time is enabled
+            gui_charge_rate_units:
+              type: string
+              description: Charge rate units
+            gui_distance_units:
+              type: string
+              description: Distance units
+            gui_range_display:
+              type: string
+              description: Range display type
+            gui_temperature_units:
+              type: string
+              description: Temperature units
+            show_range_units:
+              type: boolean
+              description: Whether to show range units
+            timestamp:
+              type: integer
+              description: Timestamp of the data
+        vehicle_config:
+          type: object
+          properties:
+            can_accept_navigation_requests:
+              type: boolean
+              description: Whether the vehicle can accept navigation requests
+            can_actuate_trunks:
+              type: boolean
+              description: Whether the vehicle can actuate trunks
+            car_special_type:
+              type: string
+              description: Special vehicle type
+            car_type:
+              type: string
+              description: Vehicle type
+            charge_port_type:
+              type: string
+              description: Charge port type
+            eu_vehicle:
+              type: boolean
+              description: Whether the vehicle is European
+            exterior_color:
+              type: string
+              description: Exterior color
+            has_air_suspension:
+              type: boolean
+              description: Whether the vehicle has air suspension
+            has_ludicrous_mode:
+              type: boolean
+              description: Whether the vehicle has ludicrous mode
+            motorized_charge_port:
+              type: boolean
+              description: Whether the vehicle has a motorized charge port
+            plg:
+              type: boolean
+              description: Whether the vehicle has power liftgate
+            rear_seat_heaters:
+              type: integer
+              description: Number of rear seat heaters
+            rear_seat_type:
+              type: integer
+              description: Rear seat type
+            rhd:
+              type: boolean
+              description: Whether the vehicle is right-hand drive
+            roof_color:
+              type: string
+              description: Roof color
+            seat_type:
+              type: integer
+              description: Seat type
+            spoiler_type:
+              type: string
+              description: Spoiler type
+            sun_roof_installed:
+              type: integer
+              description: Whether a sunroof is installed
+            third_row_seats:
+              type: string
+              description: Third row seats configuration
+            timestamp:
+              type: integer
+              description: Timestamp of the data
+            trim_badging:
+              type: string
+              description: Trim badging
+            wheel_type:
+              type: string
+              description: Wheel type
+        vehicle_state:
+          type: object
+          properties:
+            api_version:
+              type: integer
+              description: API version
+            autopark_state_v2:
+              type: string
+              description: Autopark state
+            calendar_supported:
+              type: boolean
+              description: Whether calendar is supported
+            car_version:
+              type: string
+              description: Car software version
+            center_display_state:
+              type: integer
+              description: Center display state
+            df:
+              type: integer
+              description: Driver front door state
+            dr:
+              type: integer
+              description: Driver rear door state
+            fd_window:
+              type: integer
+              description: Front driver window state
+            fp_window:
+              type: integer
+              description: Front passenger window state
+            ft:
+              type: integer
+              description: Front trunk state
+            is_user_present:
+              type: boolean
+              description: Whether the user is present
+            locked:
+              type: boolean
+              description: Whether the vehicle is locked
+            media_state:
+              type: object
+              properties:
+                remote_control_enabled:
+                  type: boolean
+                  description: Whether remote control is enabled
+            odometer:
+              type: number
+              format: double
+              description: Odometer reading in miles
+            parsed_calendar_supported:
+              type: boolean
+              description: Whether parsed calendar is supported
+            pf:
+              type: integer
+              description: Passenger front door state
+            pr:
+              type: integer
+              description: Passenger rear door state
+            rd_window:
+              type: integer
+              description: Rear driver window state
+            remote_start:
+              type: boolean
+              description: Whether remote start is enabled
+            remote_start_enabled:
+              type: boolean
+              description: Whether remote start is supported
+            remote_start_supported:
+              type: boolean
+              description: Whether remote start is supported
+            rp_window:
+              type: integer
+              description: Rear passenger window state
+            rt:
+              type: integer
+              description: Rear trunk state
+            sentry_mode:
+              type: boolean
+              description: Whether sentry mode is enabled
+            sentry_mode_available:
+              type: boolean
+              description: Whether sentry mode is available
+            smart_summon_available:
+              type: boolean
+              description: Whether smart summon is available
+            software_update:
+              type: object
+              properties:
+                expected_duration_sec:
+                  type: integer
+                  description: Expected duration of the update in seconds
+                status:
+                  type: string
+                  description: Update status
+            speed_limit_mode:
+              type: object
+              properties:
+                active:
+                  type: boolean
+                  description: Whether speed limit mode is active
+                current_limit_mph:
+                  type: number
+                  format: double
+                  description: Current speed limit in mph
+                max_limit_mph:
+                  type: number
+                  format: double
+                  description: Maximum speed limit in mph
+                min_limit_mph:
+                  type: number
+                  format: double
+                  description: Minimum speed limit in mph
+                pin_code_set:
+                  type: boolean
+                  description: Whether a PIN code is set
+            summon_standby_mode_enabled:
+              type: boolean
+              description: Whether summon standby mode is enabled
+            sun_roof_percent_open:
+              type: integer
+              description: Sunroof percent open
+            sun_roof_state:
+              type: string
+              description: Sunroof state
+            timestamp:
+              type: integer
+              description: Timestamp of the data
+            valet_mode:
+              type: boolean
+              description: Whether valet mode is enabled
+            valet_pin_needed:
+              type: boolean
+              description: Whether a valet PIN is needed
+            vehicle_name:
+              type: string
+              description: Vehicle name
+    
+    NearbyChargingSitesResponse:
+      type: object
+      properties:
+        congestion_sync_time_utc_secs:
+          type: integer
+          description: Congestion sync time in UTC seconds
+        destination_charging:
+          type: array
+          items:
+            type: object
+            properties:
+              location:
+                type: object
+                properties:
+                  lat:
+                    type: number
+                    format: double
+                    description: Latitude
+                  long:
+                    type: number
+                    format: double
+                    description: Longitude
+              name:
+                type: string
+                description: Name of the charging site
+              type:
+                type: string
+                description: Type of charging site
+              distance_miles:
+                type: number
+                format: double
+                description: Distance in miles
+              available_stalls:
+                type: integer
+                description: Number of available stalls
+              total_stalls:
+                type: integer
+                description: Total number of stalls
+              site_closed:
+                type: boolean
+                description: Whether the site is closed
+        superchargers:
+          type: array
+          items:
+            type: object
+            properties:
+              location:
+                type: object
+                properties:
+                  lat:
+                    type: number
+                    format: double
+                    description: Latitude
+                  long:
+                    type: number
+                    format: double
+                    description: Longitude
+              name:
+                type: string
+                description: Name of the supercharger
+              type:
+                type: string
+                description: Type of supercharger
+              distance_miles:
+                type: number
+                format: double
+                description: Distance in miles
+              available_stalls:
+                type: integer
+                description: Number of available stalls
+              total_stalls:
+                type: integer
+                description: Total number of stalls
+              site_closed:
+                type: boolean
+                description: Whether the site is closed
+    
     VehicleCommandResponse:
       type: object
       properties:
@@ -297,6 +1337,238 @@ components:
         profile_image_url:
           type: string
           description: URL of the user's profile image
+    
+    BackupKeyResponse:
+      type: object
+      properties:
+        public_key:
+          type: string
+          description: Public key for backup
+    
+    FeatureConfigResponse:
+      type: object
+      properties:
+        premium_connectivity_eligible:
+          type: boolean
+          description: Whether the user is eligible for premium connectivity
+        premium_connectivity_enabled:
+          type: boolean
+          description: Whether premium connectivity is enabled
+        premium_connectivity_trial_active:
+          type: boolean
+          description: Whether a premium connectivity trial is active
+        premium_connectivity_trial_eligible:
+          type: boolean
+          description: Whether the user is eligible for a premium connectivity trial
+        premium_connectivity_trial_expired:
+          type: boolean
+          description: Whether a premium connectivity trial has expired
+        premium_connectivity_trial_expiry_time:
+          type: integer
+          description: Expiry time for the premium connectivity trial
+        supercharger_billing_eligible:
+          type: boolean
+          description: Whether the user is eligible for supercharger billing
+        supercharger_billing_enabled:
+          type: boolean
+          description: Whether supercharger billing is enabled
+        supercharger_idle_fee_exemption_enabled:
+          type: boolean
+          description: Whether supercharger idle fee exemption is enabled
+        supercharger_idle_fee_exemption_expiry_time:
+          type: integer
+          description: Expiry time for supercharger idle fee exemption
+        supercharger_idle_fee_exemption_max_power:
+          type: integer
+          description: Maximum power for supercharger idle fee exemption
+        supercharger_idle_fee_exemption_min_power:
+          type: integer
+          description: Minimum power for supercharger idle fee exemption
+        supercharger_idle_fee_exemption_min_power_dc:
+          type: integer
+          description: Minimum DC power for supercharger idle fee exemption
+        supercharger_idle_fee_exemption_min_power_urban:
+          type: integer
+          description: Minimum urban power for supercharger idle fee exemption
+        tesla_app_access_enabled:
+          type: boolean
+          description: Whether Tesla app access is enabled
+        tesla_app_access_pin_required:
+          type: boolean
+          description: Whether a PIN is required for Tesla app access
+        tesla_app_access_pin_reset_required:
+          type: boolean
+          description: Whether a PIN reset is required for Tesla app access
+        tesla_app_access_vehicle_data_sharing_enabled:
+          type: boolean
+          description: Whether vehicle data sharing is enabled for Tesla app access
+        tesla_app_access_vehicle_data_sharing_opt_in_required:
+          type: boolean
+          description: Whether opt-in is required for vehicle data sharing
+        tesla_app_access_vehicle_data_sharing_reset_required:
+          type: boolean
+          description: Whether a reset is required for vehicle data sharing
+        tesla_app_access_vehicle_security_enabled:
+          type: boolean
+          description: Whether vehicle security is enabled for Tesla app access
+        tesla_app_access_vehicle_security_opt_in_required:
+          type: boolean
+          description: Whether opt-in is required for vehicle security
+        tesla_app_access_vehicle_security_reset_required:
+          type: boolean
+          description: Whether a reset is required for vehicle security
+    
+    Order:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Name of the order
+        model:
+          type: string
+          description: Model of the vehicle
+        option_codes:
+          type: string
+          description: Option codes for the vehicle
+        price:
+          type: integer
+          description: Price of the vehicle
+        purchase_price:
+          type: integer
+          description: Purchase price of the vehicle
+        order_number:
+          type: string
+          description: Order number
+        delivery_date:
+          type: string
+          description: Delivery date
+        delivery_date_ts:
+          type: integer
+          description: Delivery date timestamp
+        is_test_drive:
+          type: boolean
+          description: Whether the vehicle is for a test drive
+        is_marketing_vehicle:
+          type: boolean
+          description: Whether the vehicle is for marketing
+        is_demo_vehicle:
+          type: boolean
+          description: Whether the vehicle is a demo vehicle
+        is_inventory_vehicle:
+          type: boolean
+          description: Whether the vehicle is from inventory
+        is_used_vehicle:
+          type: boolean
+          description: Whether the vehicle is used
+        is_third_party_vehicle:
+          type: boolean
+          description: Whether the vehicle is from a third party
+        is_service_loaner:
+          type: boolean
+          description: Whether the vehicle is a service loaner
+        is_paid:
+          type: boolean
+          description: Whether the vehicle is paid for
+        is_cancelled:
+          type: boolean
+          description: Whether the order is cancelled
+        is_deleted:
+          type: boolean
+          description: Whether the order is deleted
+        is_hidden:
+          type: boolean
+          description: Whether the order is hidden
+        is_trade_in:
+          type: boolean
+          description: Whether the order involves a trade-in
+        is_trade_in_credit:
+          type: boolean
+          description: Whether the order has trade-in credit
+        is_trade_in_credit_applied:
+          type: boolean
+          description: Whether trade-in credit is applied
+        is_trade_in_credit_applied_to_down_payment:
+          type: boolean
+          description: Whether trade-in credit is applied to down payment
+        is_trade_in_credit_applied_to_final_payment:
+          type: boolean
+          description: Whether trade-in credit is applied to final payment
+        is_trade_in_credit_applied_to_monthly_payment:
+          type: boolean
+          description: Whether trade-in credit is applied to monthly payment
+        is_trade_in_credit_applied_to_taxes:
+          type: boolean
+          description: Whether trade-in credit is applied to taxes
+        is_trade_in_credit_applied_to_fees:
+          type: boolean
+          description: Whether trade-in credit is applied to fees
+        is_trade_in_credit_applied_to_accessories:
+          type: boolean
+          description: Whether trade-in credit is applied to accessories
+        is_trade_in_credit_applied_to_other:
+          type: boolean
+          description: Whether trade-in credit is applied to other items
+    
+    RegionResponse:
+      type: object
+      properties:
+        region:
+          type: string
+          description: User's region
+        language:
+          type: string
+          description: User's language
+        calendar_format:
+          type: string
+          description: User's calendar format
+        charge_unit:
+          type: string
+          description: User's charge unit
+        date_format:
+          type: string
+          description: User's date format
+        distance_unit:
+          type: string
+          description: User's distance unit
+        time_format:
+          type: string
+          description: User's time format
+        temp_unit:
+          type: string
+          description: User's temperature unit
+    
+    # Partner Schemas
+    PublicKeyResponse:
+      type: object
+      properties:
+        public_key:
+          type: string
+          description: Public key associated with a domain
+    
+    PartnerRegistrationRequest:
+      type: object
+      properties:
+        domain:
+          type: string
+          description: Domain for the partner application
+        public_key_url:
+          type: string
+          description: URL to the public key
+        allowed_origins:
+          type: array
+          items:
+            type: string
+          description: Allowed origins for the partner application
+    
+    PartnerRegistrationResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          description: Status of the registration
+        message:
+          type: string
+          description: Message about the registration
     
     # OAuth Schemas
     TokenResponse:
@@ -322,6 +1594,136 @@ components:
           description: State value from the authorization request
 
 paths:
+  # Charging Endpoints
+  /api/1/charging/history:
+    get:
+      summary: Get Charging History
+      description: Retrieves charging history for a specific vehicle
+      operationId: getChargingHistory
+      tags:
+        - Charging
+      parameters:
+        - name: vin
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Vehicle Identification Number
+        - name: startTime
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Start time in ISO 8601 format
+        - name: endTime
+          in: query
+          required: true
+          schema:
+            type: string
+          description: End time in ISO 8601 format
+        - name: pageNumber
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: Page number for pagination
+        - name: pageSize
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: Number of items per page
+        - name: sortBy
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [SESSION_ID, VIN, SITE_LOCATION_NAME, CHARGE_START_DATE_TIME, CHARGE_STOP_DATE_TIME, UNLATCH_DATE_TIME, COUNTRY_CODE, BILLING_TYPE, VEHICLE_MAKE_TYPE]
+          description: Field to sort by
+        - name: sortOrder
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [ASC, DESC]
+          description: Sort order
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChargingHistoryResponse'
+  
+  /api/1/charging/invoice/{id}:
+    get:
+      summary: Get Charging Invoice
+      description: Retrieves a specific charging invoice
+      operationId: getChargingInvoice
+      tags:
+        - Charging
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Invoice ID
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+  
+  /api/1/charging/sessions:
+    get:
+      summary: Get Charging Sessions
+      description: Retrieves charging sessions for a specific vehicle
+      operationId: getChargingSessions
+      tags:
+        - Charging
+      parameters:
+        - name: vin
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Vehicle Identification Number
+        - name: dateFrom
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Start date in ISO 8601 format
+        - name: dateTo
+          in: query
+          required: true
+          schema:
+            type: string
+          description: End date in ISO 8601 format
+        - name: limit
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: Maximum number of sessions to return
+        - name: offset
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: Offset for pagination
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChargingSessionsResponse'
+  
   # Energy Endpoints
   /api/1/energy_sites/{energy_site_id}/site_info:
     get:
@@ -412,6 +1814,239 @@ paths:
                   response:
                     $ref: '#/components/schemas/EnergyCommandResponse'
   
+  /api/1/energy_sites/{energy_site_id}/calendar_history:
+    get:
+      summary: Get Energy History
+      description: Retrieves historical energy data for a site
+      operationId: getEnergyHistory
+      tags:
+        - Energy
+      parameters:
+        - name: energy_site_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the energy site
+        - name: kind
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [energy, backup]
+          description: Type of history data to retrieve
+        - name: start_date
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Start date in ISO 8601 format
+        - name: end_date
+          in: query
+          required: true
+          schema:
+            type: string
+          description: End date in ISO 8601 format
+        - name: period
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [day, week, month, year, lifetime]
+          description: Time period for aggregation
+        - name: time_zone
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Time zone for the data
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    oneOf:
+                      - $ref: '#/components/schemas/EnergyHistoryResponse'
+                      - $ref: '#/components/schemas/BackupHistoryResponse'
+  
+  /api/1/energy_sites/{energy_site_id}/telemetry_history:
+    get:
+      summary: Get Charge History
+      description: Retrieves historical charging data for a site
+      operationId: getChargeHistory
+      tags:
+        - Energy
+      parameters:
+        - name: energy_site_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the energy site
+        - name: kind
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [charge]
+          description: Must be set to "charge"
+        - name: start_date
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Start date in ISO 8601 format
+        - name: end_date
+          in: query
+          required: true
+          schema:
+            type: string
+          description: End date in ISO 8601 format
+        - name: time_zone
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Time zone for the data
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/ChargeHistoryResponse'
+  
+  /api/1/energy_sites/{energy_site_id}/grid_import_export:
+    post:
+      summary: Set Grid Import/Export
+      description: Configures grid import/export settings for an energy site
+      operationId: setGridImportExport
+      tags:
+        - Energy
+      parameters:
+        - name: energy_site_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the energy site
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GridImportExportRequest'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/EnergyCommandResponse'
+  
+  /api/1/energy_sites/{energy_site_id}/off_grid_vehicle_charging_reserve:
+    post:
+      summary: Set Off-Grid Vehicle Charging Reserve
+      description: Sets the off-grid vehicle charging reserve percentage for an energy site
+      operationId: setOffGridVehicleChargingReserve
+      tags:
+        - Energy
+      parameters:
+        - name: energy_site_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the energy site
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OffGridVehicleChargingReserveRequest'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/EnergyCommandResponse'
+  
+  /api/1/energy_sites/{energy_site_id}/operation:
+    post:
+      summary: Set Operation Mode
+      description: Sets the operation mode for an energy site
+      operationId: setOperationMode
+      tags:
+        - Energy
+      parameters:
+        - name: energy_site_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the energy site
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OperationRequest'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/EnergyCommandResponse'
+  
+  /api/1/energy_sites/{energy_site_id}/storm_mode:
+    post:
+      summary: Set Storm Mode
+      description: Enables or disables storm mode for an energy site
+      operationId: setStormMode
+      tags:
+        - Energy
+      parameters:
+        - name: energy_site_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the energy site
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StormModeRequest'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/EnergyCommandResponse'
+  
   # Vehicle Endpoints
   /api/1/vehicles:
     get:
@@ -450,6 +2085,37 @@ paths:
                   pagination:
                     $ref: '#/components/schemas/Pagination'
   
+  /api/1/vehicles/{vehicle_id}/vehicle_data:
+    get:
+      summary: Get Vehicle Data
+      description: Retrieves detailed information about a specific vehicle
+      operationId: getVehicleData
+      tags:
+        - Vehicle
+      parameters:
+        - name: vehicle_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the vehicle
+        - name: endpoints
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Comma-separated list of data endpoints to include
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/VehicleData'
+  
   /api/1/vehicles/{vehicle_id}/wake_up:
     post:
       summary: Wake Up Vehicle
@@ -475,6 +2141,462 @@ paths:
                   response:
                     $ref: '#/components/schemas/Vehicle'
   
+  /api/1/vehicles/{vehicle_id}/nearby_charging_sites:
+    get:
+      summary: Get Nearby Charging Sites
+      description: Retrieves information about nearby charging sites
+      operationId: getNearbyChargingSites
+      tags:
+        - Vehicle
+      parameters:
+        - name: vehicle_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the vehicle
+        - name: count
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: Number of results to return
+        - name: radius
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: Search radius in miles
+        - name: detail
+          in: query
+          required: false
+          schema:
+            type: boolean
+          description: Whether to include detailed information
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/NearbyChargingSitesResponse'
+  
+  # Vehicle Commands
+  /api/1/vehicles/{vehicle_id}/command/auto_conditioning_start:
+    post:
+      summary: Start Climate Control
+      description: Starts the climate control system
+      operationId: startClimateControl
+      tags:
+        - Vehicle Command
+      parameters:
+        - name: vehicle_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the vehicle
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/VehicleCommandResponse'
+  
+  /api/1/vehicles/{vehicle_id}/command/auto_conditioning_stop:
+    post:
+      summary: Stop Climate Control
+      description: Stops the climate control system
+      operationId: stopClimateControl
+      tags:
+        - Vehicle Command
+      parameters:
+        - name: vehicle_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the vehicle
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/VehicleCommandResponse'
+  
+  /api/1/vehicles/{vehicle_id}/command/set_temps:
+    post:
+      summary: Set Temperature
+      description: Sets the temperature for the climate control system
+      operationId: setTemperature
+      tags:
+        - Vehicle Command
+      parameters:
+        - name: vehicle_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the vehicle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                driver_temp:
+                  type: number
+                  format: double
+                  description: Driver temperature in Celsius
+                passenger_temp:
+                  type: number
+                  format: double
+                  description: Passenger temperature in Celsius
+              required:
+                - driver_temp
+                - passenger_temp
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/VehicleCommandResponse'
+  
+  /api/1/vehicles/{vehicle_id}/command/door_lock:
+    post:
+      summary: Lock Doors
+      description: Locks the doors of the vehicle
+      operationId: lockDoors
+      tags:
+        - Vehicle Command
+      parameters:
+        - name: vehicle_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the vehicle
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/VehicleCommandResponse'
+  
+  /api/1/vehicles/{vehicle_id}/command/door_unlock:
+    post:
+      summary: Unlock Doors
+      description: Unlocks the doors of the vehicle
+      operationId: unlockDoors
+      tags:
+        - Vehicle Command
+      parameters:
+        - name: vehicle_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the vehicle
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/VehicleCommandResponse'
+  
+  /api/1/vehicles/{vehicle_id}/command/actuate_trunk:
+    post:
+      summary: Actuate Trunk
+      description: Opens or closes the trunk or frunk
+      operationId: actuateTrunk
+      tags:
+        - Vehicle Command
+      parameters:
+        - name: vehicle_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the vehicle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                which_trunk:
+                  type: string
+                  enum: [front, rear]
+                  description: Which trunk to actuate
+              required:
+                - which_trunk
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/VehicleCommandResponse'
+  
+  /api/1/vehicles/{vehicle_id}/command/charge_port_door_open:
+    post:
+      summary: Open Charge Port
+      description: Opens the charge port
+      operationId: openChargePort
+      tags:
+        - Vehicle Command
+      parameters:
+        - name: vehicle_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the vehicle
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/VehicleCommandResponse'
+  
+  /api/1/vehicles/{vehicle_id}/command/charge_port_door_close:
+    post:
+      summary: Close Charge Port
+      description: Closes the charge port
+      operationId: closeChargePort
+      tags:
+        - Vehicle Command
+      parameters:
+        - name: vehicle_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the vehicle
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/VehicleCommandResponse'
+  
+  /api/1/vehicles/{vehicle_id}/command/charge_start:
+    post:
+      summary: Start Charging
+      description: Starts charging the vehicle
+      operationId: startCharging
+      tags:
+        - Vehicle Command
+      parameters:
+        - name: vehicle_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the vehicle
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/VehicleCommandResponse'
+  
+  /api/1/vehicles/{vehicle_id}/command/charge_stop:
+    post:
+      summary: Stop Charging
+      description: Stops charging the vehicle
+      operationId: stopCharging
+      tags:
+        - Vehicle Command
+      parameters:
+        - name: vehicle_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the vehicle
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/VehicleCommandResponse'
+  
+  /api/1/vehicles/{vehicle_id}/command/set_charge_limit:
+    post:
+      summary: Set Charge Limit
+      description: Sets the charge limit for the vehicle
+      operationId: setChargeLimit
+      tags:
+        - Vehicle Command
+      parameters:
+        - name: vehicle_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the vehicle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                percent:
+                  type: integer
+                  minimum: 0
+                  maximum: 100
+                  description: Charge limit percentage
+              required:
+                - percent
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/VehicleCommandResponse'
+  
+  /api/1/vehicles/{vehicle_id}/command/set_sentry_mode:
+    post:
+      summary: Set Sentry Mode
+      description: Enables or disables sentry mode
+      operationId: setSentryMode
+      tags:
+        - Vehicle Command
+      parameters:
+        - name: vehicle_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the vehicle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                on:
+                  type: boolean
+                  description: Whether to enable sentry mode
+              required:
+                - on
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/VehicleCommandResponse'
+  
+  /api/1/vehicles/{vehicle_id}/command/navigation_request:
+    post:
+      summary: Navigation Request
+      description: Sends a navigation request to the vehicle
+      operationId: navigationRequest
+      tags:
+        - Vehicle Command
+      parameters:
+        - name: vehicle_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the vehicle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  enum: [share_ext_content_raw]
+                  description: Type of navigation request
+                value:
+                  type: object
+                  properties:
+                    android.intent.extra.TEXT:
+                      type: string
+                      description: Navigation destination
+                  required:
+                    - android.intent.extra.TEXT
+                locale:
+                  type: string
+                  description: Locale for the navigation request
+                timestamp_ms:
+                  type: integer
+                  description: Timestamp in milliseconds
+              required:
+                - type
+                - value
+                - locale
+                - timestamp_ms
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/VehicleCommandResponse'
+  
   # User Endpoints
   /api/1/users/me:
     get:
@@ -494,7 +2616,197 @@ paths:
                   response:
                     $ref: '#/components/schemas/MeResponse'
   
+  /api/1/users/backup_key:
+    get:
+      summary: Get Backup Key
+      description: Retrieves a backup key for the authenticated user
+      operationId: getBackupKey
+      tags:
+        - User
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/BackupKeyResponse'
+  
+  /api/1/users/feature_config:
+    get:
+      summary: Get Feature Configuration
+      description: Retrieves feature configuration for the authenticated user
+      operationId: getFeatureConfig
+      tags:
+        - User
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/FeatureConfigResponse'
+  
+  /api/1/users/orders:
+    get:
+      summary: Get Orders
+      description: Retrieves orders for the authenticated user
+      operationId: getOrders
+      tags:
+        - User
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Order'
+  
+  /api/1/users/region:
+    get:
+      summary: Get Region
+      description: Retrieves region information for the authenticated user
+      operationId: getRegion
+      tags:
+        - User
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/RegionResponse'
+  
+  # Partner Endpoints
+  /api/1/partner_accounts/public_key:
+    get:
+      summary: Get Public Key
+      description: Returns the public key associated with a domain
+      operationId: getPublicKey
+      tags:
+        - Partner
+      security:
+        - PartnerOAuth2: [partner_fleet]
+      parameters:
+        - name: domain
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Domain to get the public key for
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/PublicKeyResponse'
+  
+  /api/1/partner_accounts:
+    post:
+      summary: Register Partner Account
+      description: Registers an existing account for API access
+      operationId: registerPartnerAccount
+      tags:
+        - Partner
+      security:
+        - PartnerOAuth2: [partner_fleet]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartnerRegistrationRequest'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    $ref: '#/components/schemas/PartnerRegistrationResponse'
+  
   # OAuth Endpoints
+  /oauth2/v3/authorize:
+    get:
+      summary: Authorize
+      description: Redirects the user to the Tesla authorization page
+      operationId: authorize
+      tags:
+        - OAuth
+      security: []  # No authentication required for this endpoint
+      parameters:
+        - name: client_id
+          in: query
+          required: true
+          schema:
+            type: string
+          description: The client ID for your application
+        - name: code_challenge
+          in: query
+          required: true
+          schema:
+            type: string
+          description: The PKCE code challenge
+        - name: code_challenge_method
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [S256]
+          description: The method used to generate the code challenge
+        - name: redirect_uri
+          in: query
+          required: true
+          schema:
+            type: string
+          description: The URI to redirect to after authorization
+        - name: response_type
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [code]
+          description: Must be "code"
+        - name: scope
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Space-separated list of scopes
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+          description: A value that will be returned in the redirect
+      responses:
+        '302':
+          description: Redirect to the specified redirect_uri with an authorization code
+          headers:
+            Location:
+              schema:
+                type: string
+              description: Redirect URL with authorization code
+  
   /oauth2/v3/token:
     post:
       summary: Get or Refresh Token
@@ -548,3 +2860,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TokenResponse'
+  
+  /oauth2/v3/revoke:
+    post:
+      summary: Revoke Token
+      description: Revokes an access token or refresh token
+      operationId: revokeToken
+      tags:
+        - OAuth
+      security: []  # No authentication required for this endpoint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  description: The token to revoke
+                client_id:
+                  type: string
+                  description: The client ID for your application
+              required:
+                - token
+                - client_id
+      responses:
+        '200':
+          description: Token successfully revoked
